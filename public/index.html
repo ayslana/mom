@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1018">
+  <title>MOM — Contagem paralela</title><link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><a href="/" class="brand"><span class="mark">m</span> MOM <span class="badge">Laboratório distribuído</span></a><span class="connection" id="connection">Conectando ao servidor</span></header>
+<main>
+  <div class="intro"><p class="eyebrow">PROGRAMAÇÃO PARALELA E DISTRIBUÍDA</p><h1>Um arquivo.<br><span>Vários processos.</span></h1><p>Explore a contagem de palavras com filas, tópicos e processamento em paralelo.</p></div>
+  <section class="workflow" aria-label="Fluxo de mensagens"><div><span>01</span><strong>Cliente</strong><small>Arquivo e palavras</small></div><div><span>02</span><strong>Dois leitores</strong><small>Linhas pares e ímpares</small></div><div><span>03</span><strong>Fila de linhas</strong><small>ActiveMQ · point-to-point</small></div><div><span>04</span><strong>Contadores</strong><small>Consumidores + publishers</small></div><div><span>05</span><strong>Tópico → painel</strong><small>Publish / subscribe</small></div></section>
+  <div class="workspace">
+  <section class="panel config"><div class="section-title"><h2>Nova execução</h2><span class="number">01</span></div>
+    <form id="job-form">
+      <label for="file">Arquivo de entrada <span>UTF-8 · até 250 MiB</span></label>
+      <label class="dropzone" for="file"><span class="upload-icon">↑</span><strong id="file-label">Selecionar arquivo .txt</strong><small>O arquivo será lido linha a linha</small><input type="file" id="file" accept=".txt,text/plain" aria-label="Selecionar arquivo de texto"></label>
+      <label for="keywords">Palavras-chave</label><input id="keywords" name="keywords" value="javascript, mensagens, mom, consumidor" required maxlength="4100" placeholder="Ex.: javascript, mensagens, mom"><p class="hint">Separe por vírgula. Palavras inteiras, sem distinguir maiúsculas. Acentos são preservados.</p>
+      <label for="workers">Processos contadores <output id="workers-output">3</output></label><input type="range" id="workers" min="1" max="8" value="3"><div class="range-labels"><span>1 processo</span><span>8 processos</span></div>
+      <button class="primary" type="submit" id="start">Iniciar contagem <span>↗</span></button>
+      <button type="button" class="secondary" id="demo">Executar com arquivo de exemplo</button>
+      <p id="form-error" role="alert" class="error"></p>
+    </form>
+    <p class="config-note">Dois leitores e cada contador executam em processos Node.js independentes. As mensagens passam pelo ActiveMQ.</p>
+  </section>
+  <section class="panel dashboard"><div class="section-title"><h2>Dashboard</h2><span class="status" id="status" role="status">Aguardando</span></div>
+    <div class="dashboard-top"><div><p class="eyebrow">OCORRÊNCIAS ENCONTRADAS</p><strong class="big" id="total-count">0</strong><p class="filename" id="filename">Selecione um arquivo para começar</p></div><button id="cancel" class="cancel" hidden>Cancelar</button></div>
+    <div class="metrics"><div><span>Linhas processadas</span><strong id="processed">0</strong></div><div><span>Total de linhas</span><strong id="line-total">—</strong></div><div><span>Tempo decorrido</span><strong id="elapsed">0,0 s</strong></div></div>
+    <div class="progress"><div id="progress-bar"></div></div><p class="hint" id="progress-text">O painel recebe os resultados publicados no tópico.</p>
+    <p id="job-error" role="alert" class="error"></p>
+    <div class="word-heading"><h3>Contagem por palavra</h3><button id="download" class="text-button" disabled>Exportar JSON ↓</button></div>
+    <div id="words" class="words"><p class="empty">Os resultados aparecerão aqui em tempo real.</p></div>
+    <div class="execution"><div><h3>Leitores / produtores</h3><div id="readers" class="readers"><p class="empty">Pares e ímpares aguardando.</p></div></div><div><h3>Consumidores / publishers</h3><div id="workers-list" class="workers"><p class="empty">Contadores aguardando.</p></div></div></div>
+  </section>
+  </div>
+  <footer><span>IFCE · Engenharia de Computação</span><span>Node.js + ActiveMQ Classic · STOMP 1.2</span></footer>
+</main>
+</body></html>

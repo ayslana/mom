@@ -1,0 +1,6 @@
+{
+  "name": "mom", "version": "1.0.0", "private": true, "type": "module",
+  "description": "Contagem paralela de palavras com Node.js e ActiveMQ Classic",
+  "engines": { "node": ">=18.17" },
+  "scripts": { "start": "node src/server.js", "test": "node --test test/*.test.js", "test:integration": "node scripts/integration.js", "example:generate": "node scripts/generate.js" }
+}
