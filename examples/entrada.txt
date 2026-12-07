@@ -1,0 +1,6 @@
+Java e JavaScript usam mensagens.
+MOM conecta produtor e consumidor.
+JavaScript publica mensagens no tópico.
+O consumidor conta palavras: MOM, mom!
+Mensagens em paralelo com JavaScript.
+Uma fila distribui mensagens ao consumidor.
