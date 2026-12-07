@@ -1,0 +1,8 @@
+services:
+  activemq:
+    image: apache/activemq-classic:6.1.6
+    ports:
+      - "127.0.0.1:61613:61613"
+      - "127.0.0.1:8161:8161"
+    # Uso local acadêmico. Não expor estas portas na internet.
+    restart: unless-stopped
