@@ -2,14 +2,13 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1018">
+  <meta name="theme-color" content="#f5f5f5">
   <title>MOM — Contagem paralela</title><link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-<header><a href="/" class="brand"><span class="mark">m</span> MOM <span class="badge">Laboratório distribuído</span></a><span class="connection" id="connection">Conectando ao servidor</span></header>
+<header><nav aria-label="Status do servidor"><span class="connection" id="connection" role="status">Conectando ao servidor</span></nav></header>
 <main>
-  <div class="intro"><p class="eyebrow">PROGRAMAÇÃO PARALELA E DISTRIBUÍDA</p><h1>Um arquivo.<br><span>Vários processos.</span></h1><p>Explore a contagem de palavras com filas, tópicos e processamento em paralelo.</p></div>
   <section class="workflow" aria-label="Fluxo de mensagens"><div><span>01</span><strong>Cliente</strong><small>Arquivo e palavras</small></div><div><span>02</span><strong>Dois leitores</strong><small>Linhas pares e ímpares</small></div><div><span>03</span><strong>Fila de linhas</strong><small>ActiveMQ · point-to-point</small></div><div><span>04</span><strong>Contadores</strong><small>Consumidores + publishers</small></div><div><span>05</span><strong>Tópico → painel</strong><small>Publish / subscribe</small></div></section>
   <div class="workspace">
   <section class="panel config"><div class="section-title"><h2>Nova execução</h2><span class="number">01</span></div>
