@@ -1,0 +1,10 @@
+node_modules/
+.github/modernize/.runtime/
+.data/
+.env
+.env.*
+examples/
+coverage/
+dist/
+build/
+package-lock.json

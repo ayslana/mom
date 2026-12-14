@@ -34,6 +34,19 @@ Com o servidor e o ActiveMQ em execução:
 npm run test:integration
 ```
 
+## Formatação e lint
+
+A configuração do Prettier em `.prettierrc.json` padroniza JavaScript, HTML, CSS, JSON, Markdown e YAML. São usados dois espaços de indentação, aspas simples no JavaScript e ponto e vírgula. O `.editorconfig` mantém a indentação e as quebras de linha consistentes nos editores compatíveis.
+
+O lint usa ESLint 8, que precisa estar disponível no ambiente. As regras distinguem o código Node.js do código do navegador e verificam variáveis, comparações e blocos de controle:
+
+```bash
+npm run lint
+npm run lint:fix
+```
+
+O arquivo `.prettierignore` exclui uploads, configurações locais e dados de exemplo da formatação.
+
 ## Configuração
 
 Copie `.env.example` para `.env` se precisar alterar as portas ou a conexão com o broker. Limites: 250 MiB por arquivo e 1 MiB por linha.
