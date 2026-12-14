@@ -1,6 +1,8 @@
+// Consome linhas da fila, conta as palavras e publica os resultados no tópico do ActiveMQ.
 import { Stomp } from './stomp.js';
 import { countWords } from './count.js';
 
+// Recebe os parâmetros do coordenador e prepara este contador para trabalhar.
 process.once('message', async ({ queue, topic, keywords, jobId, workerId }) => {
   try {
     const broker = await Stomp.connect();
@@ -10,13 +12,13 @@ process.once('message', async ({ queue, topic, keywords, jobId, workerId }) => {
     });
     await broker.subscribe(
       queue,
+      // Processa uma linha e confirma seu consumo depois que o resultado foi publicado.
       async (frame) => {
         const line = JSON.parse(frame.body);
         if (line.jobId !== jobId) {
           throw new Error('Mensagem de outra execução.');
         }
         const counts = countWords(line.text, keywords);
-        // Primeiro confirma a publicação do resultado; só depois confirma o consumo da linha.
         await broker.send(topic, { jobId, lineNumber: line.lineNumber, workerId, counts });
         await broker.ack(frame);
       },

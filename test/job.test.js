@@ -1,7 +1,9 @@
+// Confere a soma dos resultados, a conclusão e o cancelamento sem iniciar processos reais.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Job } from '../src/job.js';
 
+// Prepara uma execução pequena para testar o coordenador isoladamente.
 function job() {
   return new Job({
     file: '/tmp/mom-test-absent.txt',
@@ -11,6 +13,7 @@ function job() {
   });
 }
 
+// Simula o resultado enviado por um contador para uma linha.
 function result(item, lineNumber, workerId = 1) {
   item.result({ jobId: item.state.id, lineNumber, workerId, counts: { mom: 2 } });
 }

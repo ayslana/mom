@@ -1,3 +1,4 @@
+// Gera um arquivo com contagens conhecidas para demonstrar o processamento de mais linhas.
 import { createWriteStream } from 'node:fs';
 import { once } from 'node:events';
 const amount = Number(process.argv[2] || 100000);
@@ -6,6 +7,7 @@ if (!Number.isInteger(amount) || amount < 1 || amount > 10000000) {
   throw new Error('Use entre 1 e 10.000.000 linhas.');
 }
 const output = createWriteStream(file, { flags: 'wx' });
+// Interrompe a geração se não for possível gravar o arquivo.
 output.on('error', (error) => {
   console.error(error.message);
   process.exit(1);

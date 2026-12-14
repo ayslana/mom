@@ -1,3 +1,4 @@
+# Exclui arquivos locais, gerados e de exemplo da formatação automática.
 node_modules/
 .github/modernize/.runtime/
 .data/

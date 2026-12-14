@@ -1,3 +1,4 @@
+// Confere a divisão entre pares e ímpares e o tratamento de arquivos vazios ou inválidos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
@@ -6,6 +7,7 @@ import path from 'node:path';
 import { selectedLines } from '../src/lines.js';
 import { countWords } from '../src/count.js';
 
+// Cria um arquivo temporário com o conteúdo do teste e agenda sua remoção.
 async function fixture(t, text) {
   const folder = await mkdtemp(path.join(tmpdir(), 'mom-test-'));
   t.after(() => rm(folder, { recursive: true, force: true }));
@@ -14,6 +16,7 @@ async function fixture(t, text) {
   return file;
 }
 
+// Reúne as linhas de uma paridade em uma lista para comparar com o resultado esperado.
 async function read(file, parity) {
   const result = [];
   for await (const line of selectedLines(file, parity)) {

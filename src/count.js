@@ -1,7 +1,11 @@
-// A mesma normalização é usada nas palavras solicitadas e nas linhas recebidas.
+// Reúne as regras de palavras usadas na validação da busca e na contagem de cada linha.
+
+// Padroniza o texto e converte para minúsculas, mantendo os acentos.
 export const normalize = (text) => text.normalize('NFKC').toLocaleLowerCase('pt-BR');
+// Separa o texto em palavras para comparar termos inteiros.
 export const tokenize = (text) => normalize(text).match(/[\p{L}\p{M}\p{N}_]+/gu) ?? [];
 
+// Prepara a lista informada pelo usuário, removendo repetições e rejeitando termos inválidos.
 export function keywordsFrom(input) {
   if (typeof input !== 'string') {
     throw new Error('Informe as palavras separadas por vírgula.');
@@ -27,6 +31,7 @@ export function keywordsFrom(input) {
   return words;
 }
 
+// Conta as ocorrências das palavras pedidas em uma linha recebida pelo contador.
 export function countWords(line, keywords) {
   const counts = Object.fromEntries(keywords.map((word) => [word, 0]));
   for (const token of tokenize(line)) {

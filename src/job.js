@@ -1,3 +1,4 @@
+// Coordena uma execução: inicia leitores e contadores e soma os resultados recebidos pelo tópico.
 import { fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { rm } from 'node:fs/promises';
@@ -6,6 +7,7 @@ import { Stomp } from './stomp.js';
 export class Job {
   children = new Set();
   seen = new Set();
+  // Prepara o estado da execução e os nomes exclusivos de sua fila e de seu tópico.
   constructor({ file, filename, keywords, workers, onChange = () => {} }) {
     this.file = file;
     this.onChange = onChange;
@@ -29,16 +31,20 @@ export class Job {
     this.queue = `/queue/MOM.LINHAS.${this.state.id}`;
     this.topic = `/topic/MOM.PALAVRAS.${this.state.id}`;
   }
+  // Indica se a execução ainda está preparando os processos ou contando as linhas.
   get active() {
     return ['starting', 'running'].includes(this.state.status);
   }
+  // Entrega o estado atualizado ao callback definido por quem criou a execução.
   changed() {
     this.onChange(this.state);
   }
+  // Registra atividade para o monitor identificar uma execução parada.
   touch() {
     this.lastActivity = Date.now();
   }
 
+  // Assina o tópico de resultados, aguarda os contadores ficarem prontos e inicia os leitores.
   async start() {
     this.touch();
     this.watchdog = setInterval(() => {
@@ -56,7 +62,6 @@ export class Job {
           this.finish('failed', error.message);
         }
       });
-      // A inscrição do dashboard precisa existir ANTES da publicação dos resultados.
       await this.broker.subscribe(this.topic, (frame) => this.result(JSON.parse(frame.body)));
       await Promise.all(this.state.workers.map((worker) => this.launchWorker(worker)));
       if (!this.active) {
@@ -71,6 +76,7 @@ export class Job {
     }
   }
 
+  // Cria um processo filho, envia sua configuração e acompanha seus avisos e falhas.
   spawn(script, params, handler) {
     const child = fork(new URL(script, import.meta.url), [], {
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
@@ -98,6 +104,7 @@ export class Job {
     return child;
   }
 
+  // Inicia um contador e aguarda a confirmação de que ele está pronto para receber linhas.
   launchWorker(worker) {
     return new Promise((resolve, reject) => {
       const child = this.spawn(
@@ -120,6 +127,7 @@ export class Job {
     });
   }
 
+  // Inicia um leitor e acompanha seus envios; com os dois concluídos, define o total de linhas.
   launchReader(parity, index) {
     const child = this.spawn('./reader.js', { file: this.file, parity }, (message) => {
       const reader = this.state.readers[index];
@@ -142,12 +150,12 @@ export class Job {
     });
   }
 
+  // Soma o resultado de cada linha uma única vez, mesmo que chegue repetido ou fora de ordem.
   result(message) {
     if (!this.active || message.jobId !== this.state.id) {
       return;
     }
     this.touch();
-    // Redelivery pode repetir publicação. Cada linha contribui apenas uma vez.
     if (this.seen.has(message.lineNumber)) {
       return;
     }
@@ -161,12 +169,14 @@ export class Job {
     this.changed();
   }
 
+  // Conclui a execução quando o total é conhecido e todas as linhas já têm resultado.
   checkComplete() {
     if (this.state.total !== null && this.state.processed === this.state.total) {
       this.finish('completed');
     }
   }
 
+  // Registra o estado final, encerra os processos e a conexão e remove o arquivo temporário.
   finish(status, error = null) {
     if (!this.active) {
       return;

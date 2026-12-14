@@ -1,3 +1,4 @@
+# Mantém dependências, configuração local, uploads e arquivos gerados fora do histórico do Git.
 node_modules/
 .env
 .data/

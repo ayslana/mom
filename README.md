@@ -36,9 +36,9 @@ npm run test:integration
 
 ## Formatação e lint
 
-A configuração do Prettier em `.prettierrc.json` padroniza JavaScript, HTML, CSS, JSON, Markdown e YAML. São usados dois espaços de indentação, aspas simples no JavaScript e ponto e vírgula. O `.editorconfig` mantém a indentação e as quebras de linha consistentes nos editores compatíveis.
+A configuração do Prettier em `.prettierrc.cjs` padroniza JavaScript, HTML, CSS, JSON, Markdown e YAML. São usados dois espaços de indentação, aspas simples no JavaScript e ponto e vírgula. O `.editorconfig` mantém a indentação e as quebras de linha consistentes nos editores compatíveis.
 
-O lint usa ESLint 8, que precisa estar disponível no ambiente. As regras distinguem o código Node.js do código do navegador e verificam variáveis, comparações e blocos de controle:
+O lint usa ESLint 8, que precisa estar disponível no ambiente. As regras em `.eslintrc.cjs` distinguem o código Node.js do código do navegador e verificam variáveis, comparações e blocos de controle:
 
 ```bash
 npm run lint
@@ -50,3 +50,5 @@ O arquivo `.prettierignore` exclui uploads, configurações locais e dados de ex
 ## Configuração
 
 Copie `.env.example` para `.env` se precisar alterar as portas ou a conexão com o broker. Limites: 250 MiB por arquivo e 1 MiB por linha.
+
+O `compose.yaml` inicia o ActiveMQ. O `package.json` reúne os dados do projeto, a versão mínima do Node.js e os comandos de execução e testes; por ser JSON, sua finalidade fica descrita aqui.

@@ -1,8 +1,10 @@
+# Sobe o ActiveMQ usado pelos leitores, contadores e coordenador para trocar mensagens.
 services:
   activemq:
     image: apache/activemq-classic:6.1.6
+    # Publica o STOMP na porta 61613 e o console web na 8161, apenas nesta máquina.
     ports:
       - '127.0.0.1:61613:61613'
       - '127.0.0.1:8161:8161'
-    # Uso local acadêmico. Não expor estas portas na internet.
+    # Reinicia o serviço automaticamente, exceto quando ele for parado manualmente.
     restart: unless-stopped

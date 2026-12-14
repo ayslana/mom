@@ -1,3 +1,4 @@
+// Confere a validação das palavras e a contagem, incluindo acentos e entradas vazias.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { countWords, keywordsFrom } from '../src/count.js';

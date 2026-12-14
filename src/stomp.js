@@ -1,13 +1,16 @@
+// Faz a comunicação com o ActiveMQ pelo protocolo STOMP sobre uma conexão TCP.
 import net from 'node:net';
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 
+// Prepara caracteres especiais para envio nos cabeçalhos das mensagens.
 const escape = (value) =>
   String(value)
     .replace(/\\/g, '\\\\')
     .replace(/\r/g, '\\r')
     .replace(/\n/g, '\\n')
     .replace(/:/g, '\\c');
+// Recupera os caracteres originais dos cabeçalhos recebidos.
 const unescape = (value) =>
   value.replace(/\\(.)/g, (_, char) => {
     const chars = { r: '\r', n: '\n', c: ':', '\\': '\\' };
@@ -17,6 +20,7 @@ const unescape = (value) =>
     return chars[char];
   });
 
+// Monta um frame STOMP com comando, cabeçalhos e corpo para enviá-lo pela conexão.
 export function encode(command, headers = {}, body = '') {
   const bytes = Buffer.from(body);
   const entries = { ...headers };
@@ -35,9 +39,10 @@ export function encode(command, headers = {}, body = '') {
   ]);
 }
 
-// TCP não preserva fronteiras: um frame pode chegar em vários pacotes ou vice-versa.
+// Reconstrói as mensagens STOMP a partir dos pedaços de dados que chegam pela rede.
 export class Parser {
   buffer = Buffer.alloc(0);
+  // Acrescenta os bytes recebidos e devolve as mensagens que já estão completas.
   push(chunk) {
     this.buffer = Buffer.concat([this.buffer, chunk]);
     const frames = [];
@@ -100,12 +105,14 @@ export class Parser {
   }
 }
 
+// Mantém a conexão, as inscrições em filas e tópicos e as confirmações pendentes.
 export class Stomp extends EventEmitter {
   pending = new Map();
   subscriptions = new Map();
   closed = false;
   parser = new Parser();
 
+  // Abre a conexão TCP e aguarda o ActiveMQ aceitar a conexão STOMP.
   static async connect() {
     const client = new Stomp();
     const host = process.env.BROKER_HOST || '127.0.0.1';
@@ -142,6 +149,7 @@ export class Stomp extends EventEmitter {
     return client;
   }
 
+  // Aguarda uma resposta identificada e falha a conexão se o prazo de dez segundos acabar.
   wait(id) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(
@@ -152,6 +160,7 @@ export class Stomp extends EventEmitter {
     });
   }
 
+  // Encaminha cada resposta para a operação pendente ou para o assinante da mensagem.
   receive(frame) {
     if (frame.command === 'ERROR') {
       return this.fail(new Error(frame.headers.message || frame.body || 'Erro do ActiveMQ.'));
@@ -173,6 +182,7 @@ export class Stomp extends EventEmitter {
     }
   }
 
+  // Envia um comando e aguarda o recibo de processamento pelo ActiveMQ.
   async command(command, headers = {}, body = '') {
     if (this.closed) {
       throw new Error('Conexão STOMP fechada.');
@@ -183,6 +193,7 @@ export class Stomp extends EventEmitter {
     await done;
   }
 
+  // Inscreve um consumidor em uma fila ou tópico e define como confirmar as entregas.
   async subscribe(destination, handler, manual = false) {
     const id = randomUUID();
     this.subscriptions.set(id, handler);
@@ -195,6 +206,7 @@ export class Stomp extends EventEmitter {
     return id;
   }
 
+  // Publica um objeto em JSON na fila ou no tópico indicado.
   send(destination, message) {
     return this.command(
       'SEND',
@@ -203,10 +215,12 @@ export class Stomp extends EventEmitter {
     );
   }
 
+  // Confirma ao ActiveMQ o consumo da mensagem recebida.
   ack(frame) {
     return this.command('ACK', { id: frame.headers.ack });
   }
 
+  // Interrompe a conexão, rejeita as esperas pendentes e avisa os interessados sobre a falha.
   fail(error) {
     if (this.closed) {
       return;
@@ -221,6 +235,7 @@ export class Stomp extends EventEmitter {
     this.emit('failure', error);
   }
 
+  // Encerra a conexão usando a mesma rotina de limpeza das falhas.
   close() {
     if (this.closed) {
       return;

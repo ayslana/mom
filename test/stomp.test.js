@@ -1,3 +1,4 @@
+// Confere a montagem das mensagens STOMP e o tratamento dos dados e recibos recebidos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { encode, Parser, Stomp } from '../src/stomp.js';

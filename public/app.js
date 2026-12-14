@@ -1,4 +1,8 @@
+// Envia a configuração da contagem e exibe o andamento recebido do servidor.
+
+// Localiza um elemento da interface pelo seu id.
 const $ = (id) => document.getElementById(id);
+// Formata os números exibidos no padrão brasileiro.
 const format = (value) => new Intl.NumberFormat('pt-BR').format(value);
 const labels = {
   starting: 'Preparando processos',
@@ -11,6 +15,7 @@ let current = null;
 let stream = null;
 let submitting = false;
 
+// Cria os elementos usados para mostrar palavras, leitores e contadores no painel.
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) {
@@ -22,15 +27,18 @@ function element(tag, text, className) {
   return node;
 }
 
+// Verifica se a execução exibida ainda está em andamento.
 function isActive() {
   return current && ['starting', 'running'].includes(current.status);
 }
 
+// Ajusta os botões para impedir novos envios durante uma execução e permitir o cancelamento.
 function buttons() {
   $('start').disabled = $('demo').disabled = Boolean(submitting || isActive());
   $('cancel').hidden = !isActive();
 }
 
+// Atualiza o painel com as contagens, o progresso e a situação de cada processo.
 function render(state) {
   current = state;
   $('status').textContent = labels[state.status];
@@ -90,6 +98,7 @@ function render(state) {
   }
 }
 
+// Acompanha a execução por SSE; o EventSource recebe as atualizações e tenta reconectar se cair.
 function follow(state) {
   stream?.close();
   render(state);
@@ -106,6 +115,7 @@ function follow(state) {
   };
 }
 
+// Atualiza o tempo decorrido e mantém o valor final quando a execução termina.
 function updateTime() {
   if (!current) {
     return;
@@ -115,12 +125,15 @@ function updateTime() {
 }
 
 setInterval(updateTime, 100);
+// Mostra a quantidade de contadores escolhida no controle deslizante.
 $('workers').oninput = () => {
   $('workers-output').value = $('workers').value;
 };
+// Mostra o nome do arquivo selecionado para envio.
 $('file').onchange = () => {
   $('file-label').textContent = $('file').files[0]?.name || 'Selecionar arquivo .txt';
 };
+// Valida o arquivo, pede uma nova execução ao servidor e começa a acompanhar o resultado.
 async function start(demo = false) {
   $('form-error').textContent = '';
   const file = $('file').files[0];
@@ -158,11 +171,14 @@ async function start(demo = false) {
   }
 }
 
+// Envia o formulário pelo JavaScript para manter o painel aberto na mesma página.
 $('job-form').onsubmit = (event) => {
   event.preventDefault();
   void start();
 };
+// Inicia o mesmo fluxo usando o arquivo de exemplo que já está no servidor.
 $('demo').onclick = () => void start(true);
+// Solicita o cancelamento e exibe o estado devolvido pelo servidor.
 $('cancel').onclick = async () => {
   try {
     const response = await fetch(`/api/jobs/${current.id}/cancel`, { method: 'POST' });
@@ -174,6 +190,7 @@ $('cancel').onclick = async () => {
     $('form-error').textContent = error.message;
   }
 };
+// Salva os dados da execução em um arquivo JSON no computador do usuário.
 $('download').onclick = () => {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }),
@@ -184,6 +201,7 @@ $('download').onclick = () => {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+// Ao abrir a página, verifica o servidor e tenta recuperar a execução acompanhada antes.
 try {
   const health = await fetch('/api/health');
   if (!health.ok) {

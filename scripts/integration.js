@@ -1,8 +1,9 @@
+// Testa o fluxo completo com o servidor e o ActiveMQ reais, que precisam estar em execução.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-// Requer servidor E ActiveMQ reais. Não utiliza broker simulado.
 const base = process.env.TEST_URL || 'http://127.0.0.1:3000';
+// Chama a API e retorna os dados da resposta, interrompendo o teste se houver erro.
 async function request(route, options) {
   const response = await fetch(`${base}${route}`, {
     ...options,
@@ -15,6 +16,7 @@ async function request(route, options) {
   return payload;
 }
 
+// Envia um arquivo e consulta o andamento até concluir, falhar ou atingir o prazo do teste.
 async function run(body, keywords, workers, filename = 'teste.txt') {
   const params = new URLSearchParams({ keywords, workers, filename });
   const job = await request(`/api/jobs?${params}`, { method: 'POST', body });

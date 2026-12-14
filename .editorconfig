@@ -1,3 +1,4 @@
+# Mantém a indentação e as quebras de linha consistentes entre os editores.
 root = true
 
 [*]

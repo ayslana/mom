@@ -1,3 +1,4 @@
+// Recebe o arquivo pela API, cria a execução e envia o andamento para o navegador.
 import './config.js';
 import http from 'node:http';
 import { createReadStream, createWriteStream } from 'node:fs';
@@ -17,6 +18,7 @@ const jobs = new Map();
 const listeners = new Set();
 let accepting = false;
 let active = null;
+// Responde às chamadas da API com o status HTTP e os dados em JSON.
 const json = (response, status, payload) => {
   response.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
@@ -24,8 +26,9 @@ const json = (response, status, payload) => {
   });
   response.end(JSON.stringify(payload));
 };
+// Formata o estado para envio por SSE, o canal de atualizações mantido com o navegador.
 const snapshot = (state) => `data: ${JSON.stringify(state)}\n\n`;
-// Snapshot periódico evita uma atualização de DOM/conexão HTTP para cada linha.
+// Envia o estado atual a cada 250 ms para os painéis conectados que conseguem receber.
 const broadcast = setInterval(() => {
   for (const listener of listeners) {
     if (!listener.response.writableNeedDrain) {
@@ -34,6 +37,7 @@ const broadcast = setInterval(() => {
   }
 }, 250);
 
+// Trata os pedidos de criação, consulta e cancelamento e entrega os arquivos da interface.
 const server = http.createServer(async (request, response) => {
   let upload;
   try {
@@ -98,6 +102,7 @@ const server = http.createServer(async (request, response) => {
         } else {
           let size = 0;
           const limit = new Transform({
+            // Repassa o upload para gravação enquanto verifica o limite de tamanho.
             transform(chunk, encoding, callback) {
               size += chunk.length;
               callback(
@@ -114,7 +119,6 @@ const server = http.createServer(async (request, response) => {
         const job = new Job({ file: upload, filename, keywords, workers });
         jobs.set(job.state.id, job);
         active = job;
-        // Retém somente metadados das últimas dez execuções.
         while (jobs.size > 10) {
           const id = jobs.keys().next().value;
           for (const listener of listeners) {
@@ -160,6 +164,7 @@ server.requestTimeout = 10 * 60 * 1000;
 server.listen(Number(process.env.PORT || 3000), process.env.HOST || '127.0.0.1', () =>
   console.log(`MOM: http://${process.env.HOST || '127.0.0.1'}:${server.address().port}`),
 );
+// Cancela a execução ativa e fecha as conexões quando o servidor é encerrado.
 function shutdown() {
   active?.finish('cancelled');
   clearInterval(broadcast);

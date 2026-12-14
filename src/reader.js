@@ -1,11 +1,14 @@
+// Cada leitor seleciona uma paridade de linhas e as envia para a fila do ActiveMQ.
 import { Stomp } from './stomp.js';
 import { selectedLines } from './lines.js';
 
 let broker;
+// Avisa o coordenador sobre o andamento pelo canal local entre os processos.
 const notify = (message) =>
   new Promise((resolve, reject) =>
     process.send(message, (error) => (error ? reject(error) : resolve())),
   );
+// Informa a falha ao coordenador antes de encerrar este leitor.
 async function fail(error) {
   try {
     await notify({ type: 'error', message: error.message });
@@ -14,12 +17,12 @@ async function fail(error) {
   }
 }
 
+// Recebe a configuração do coordenador, publica as linhas e avisa quando termina o envio.
 process.once('message', async ({ file, parity, queue, jobId }) => {
   try {
     broker = await Stomp.connect();
     broker.on('failure', (error) => void fail(error));
     let sent = 0;
-    // Numeração humana: 1 é ímpar, 2 é par. Cada processo percorre o arquivo em streaming.
     for await (const line of selectedLines(file, parity)) {
       await broker.send(queue, { jobId, ...line });
       sent++;
