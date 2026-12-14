@@ -54,43 +54,6 @@ main {
   color: var(--muted);
   margin: 0 0 12px;
 }
-.workflow {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  border-block: 1px solid var(--border);
-  padding: 21px 0;
-  margin: 0 0 28px;
-}
-.workflow > div {
-  border-right: 1px solid var(--border);
-  padding-left: 18px;
-  position: relative;
-}
-.workflow > div:first-child {
-  padding-left: 0;
-}
-.workflow > div:last-child {
-  border: 0;
-}
-.workflow span {
-  color: var(--accent);
-  font:
-    10px ui-monospace,
-    monospace;
-}
-.workflow strong,
-.workflow small {
-  display: block;
-}
-.workflow strong {
-  font-size: 12px;
-  margin: 3px 0;
-}
-.workflow small {
-  color: var(--muted);
-  font-size: 10px;
-}
 .workspace {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
@@ -431,9 +394,6 @@ button:hover:not(:disabled) {
   .panel {
     padding: 19px;
   }
-  .workflow > div {
-    padding-left: 10px;
-  }
   .execution {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -458,14 +418,6 @@ button:hover:not(:disabled) {
   }
   .workspace {
     grid-template-columns: 1fr;
-  }
-  .workflow {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-  }
-  .workflow > div {
-    border: 0;
-    padding: 0;
   }
   .execution {
     grid-template-columns: 1fr 1fr;
